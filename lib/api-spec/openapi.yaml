@@ -1,22 +1,24 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: SportMeet API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: events
+    description: Sports events
+  - name: participants
+    description: Event participation
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +26,187 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /events:
+    get:
+      operationId: listEvents
+      tags: [events]
+      summary: List all events with optional filters
+      parameters:
+        - name: activityType
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: district
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: date
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: telegramUserId
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Event"
+    post:
+      operationId: createEvent
+      tags: [events]
+      summary: Create a new event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEventBody"
+      responses:
+        "201":
+          description: Created event
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+
+  /events/{id}:
+    get:
+      operationId: getEvent
+      tags: [events]
+      summary: Get event by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: telegramUserId
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Event details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+        "404":
+          description: Not found
+
+  /events/{id}/join:
+    post:
+      operationId: joinEvent
+      tags: [participants]
+      summary: Join an event
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JoinEventBody"
+      responses:
+        "200":
+          description: Joined successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JoinEventResponse"
+
+  /events/{id}/leave:
+    post:
+      operationId: leaveEvent
+      tags: [participants]
+      summary: Leave an event
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeaveEventBody"
+      responses:
+        "200":
+          description: Left successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaveEventResponse"
+
+  /users/{telegramUserId}/events:
+    get:
+      operationId: getUserEvents
+      tags: [events]
+      summary: Get events the user has joined
+      parameters:
+        - name: telegramUserId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User's events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Event"
+
+  /activity-types:
+    get:
+      operationId: listActivityTypes
+      tags: [events]
+      summary: List distinct activity types
+      responses:
+        "200":
+          description: Activity types
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+
+  /districts:
+    get:
+      operationId: listDistricts
+      tags: [events]
+      summary: List distinct districts
+      responses:
+        "200":
+          description: Districts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +217,143 @@ components:
       required:
         - status
 
+    Event:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        activityType:
+          type: string
+        description:
+          type: string
+        date:
+          type: string
+        time:
+          type: string
+        address:
+          type: string
+        district:
+          type: string
+        metroStation:
+          type: string
+        walkingMinutes:
+          type: integer
+        latitude:
+          type: number
+        longitude:
+          type: number
+        participantCount:
+          type: integer
+        maxParticipants:
+          type: ["integer", "null"]
+        createdByTelegramId:
+          type: string
+        isJoined:
+          type: boolean
+        createdAt:
+          type: string
+      required:
+        - id
+        - title
+        - activityType
+        - description
+        - date
+        - time
+        - address
+        - district
+        - metroStation
+        - walkingMinutes
+        - latitude
+        - longitude
+        - participantCount
+        - maxParticipants
+        - createdByTelegramId
+        - isJoined
+        - createdAt
+
+    CreateEventBody:
+      type: object
+      properties:
+        title:
+          type: string
+        activityType:
+          type: string
+        description:
+          type: string
+        date:
+          type: string
+        time:
+          type: string
+        address:
+          type: string
+        district:
+          type: string
+        metroStation:
+          type: string
+        walkingMinutes:
+          type: integer
+        latitude:
+          type: number
+        longitude:
+          type: number
+        maxParticipants:
+          type: ["integer", "null"]
+        createdByTelegramId:
+          type: string
+      required:
+        - title
+        - activityType
+        - description
+        - date
+        - time
+        - address
+        - district
+        - metroStation
+        - walkingMinutes
+        - latitude
+        - longitude
+        - createdByTelegramId
+
+    JoinEventBody:
+      type: object
+      properties:
+        telegramUserId:
+          type: string
+        telegramUsername:
+          type: string
+        telegramFirstName:
+          type: string
+      required:
+        - telegramUserId
+
+    JoinEventResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+        - message
+
+    LeaveEventBody:
+      type: object
+      properties:
+        telegramUserId:
+          type: string
+      required:
+        - telegramUserId
+
+    LeaveEventResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+        - message
