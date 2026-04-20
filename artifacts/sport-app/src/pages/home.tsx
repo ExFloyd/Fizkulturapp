@@ -310,62 +310,70 @@ export default function Home() {
       )}
 
       {calendarModalOpen && (
-        <div className="fixed inset-0 z-[9999] flex flex-col bg-[#1E1E1E]">
-          <div className="flex items-center justify-between px-4 pt-5 pb-4 border-b border-[#2E2E2E]">
-            <button
-              onClick={() => setCalendarModalOpen(false)}
-              className="w-9 h-9 flex items-center justify-center rounded-full bg-[#2D2D2D] text-[#AAAAAA]"
-            >
-              <X className="w-5 h-5" />
-            </button>
-            <h2 className="text-base font-bold text-[#E8E8E8]">Выбрать дату</h2>
-            <div className="w-9" />
-          </div>
+        <div
+          className="fixed inset-0 z-[9999] flex items-center justify-center px-4"
+          style={{ background: "rgba(0,0,0,0.65)" }}
+          onMouseDown={() => setCalendarModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-[340px] bg-[#252525] rounded-2xl overflow-hidden shadow-2xl"
+            onMouseDown={e => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-[#333]">
+              <h2 className="text-sm font-bold text-[#E8E8E8]">Выбрать дату</h2>
+              <button
+                onClick={() => setCalendarModalOpen(false)}
+                className="w-7 h-7 flex items-center justify-center rounded-full bg-[#333] text-[#AAAAAA]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
 
-          <div className="flex-1 flex flex-col items-center justify-start px-4 pt-6">
-            <DayPicker
-              mode="single"
-              selected={pendingDate}
-              onSelect={setPendingDate}
-              month={calendarMonth}
-              onMonthChange={setCalendarMonth}
-              locale={ru}
-              disabled={{ before: new Date() }}
-              classNames={{
-                root: "w-full",
-                months: "flex flex-col w-full",
-                month: "w-full",
-                caption: "flex justify-between items-center px-1 mb-4",
-                caption_label: "text-[#E8E8E8] text-base font-semibold capitalize",
-                nav: "flex items-center gap-2",
-                nav_button: "w-9 h-9 rounded-full bg-[#2D2D2D] text-[#AAAAAA] hover:bg-[#3A3A3A] flex items-center justify-center transition-colors",
-                table: "w-full border-collapse",
-                head_row: "flex justify-between mb-2",
-                head_cell: "text-[#666] text-xs font-medium text-center flex-1",
-                row: "flex justify-between mb-1",
-                cell: "text-center flex-1 flex items-center justify-center",
-                day: "h-10 w-10 mx-auto rounded-xl font-normal text-[#E8E8E8] hover:bg-[#3A3A3A] transition-colors text-sm",
-                day_selected: "bg-[#D71E1B] text-white hover:bg-[#D71E1B] font-semibold rounded-xl",
-                day_today: "text-[#D71E1B] font-bold",
-                day_outside: "text-[#3A3A3A]",
-                day_disabled: "text-[#333] opacity-50",
-              }}
-            />
-          </div>
+            <div className="px-4 pt-4 pb-2">
+              <DayPicker
+                mode="single"
+                selected={pendingDate}
+                onSelect={setPendingDate}
+                month={calendarMonth}
+                onMonthChange={setCalendarMonth}
+                locale={ru}
+                disabled={{ before: new Date() }}
+                classNames={{
+                  root: "w-full",
+                  months: "flex flex-col w-full",
+                  month: "w-full",
+                  caption: "flex justify-between items-center px-1 mb-3",
+                  caption_label: "text-[#E8E8E8] text-sm font-semibold capitalize",
+                  nav: "flex items-center gap-1",
+                  nav_button: "w-8 h-8 rounded-full bg-[#333] text-[#AAAAAA] hover:bg-[#3A3A3A] flex items-center justify-center transition-colors",
+                  table: "w-full border-collapse",
+                  head_row: "flex justify-between mb-1",
+                  head_cell: "text-[#555] text-xs font-medium text-center flex-1",
+                  row: "flex justify-between",
+                  cell: "text-center flex-1 flex items-center justify-center",
+                  day: "h-9 w-9 mx-auto rounded-xl font-normal text-[#E8E8E8] hover:bg-[#3A3A3A] transition-colors text-sm",
+                  day_selected: "bg-[#D71E1B] text-white hover:bg-[#D71E1B] font-semibold rounded-xl",
+                  day_today: "text-[#D71E1B] font-bold",
+                  day_outside: "text-[#3A3A3A]",
+                  day_disabled: "text-[#333] opacity-50",
+                }}
+              />
+            </div>
 
-          <div className="px-4 pb-8 pt-4 border-t border-[#2E2E2E]">
-            {pendingDate && (
-              <p className="text-center text-sm text-[#999999] mb-3">
-                Выбрано: <span className="text-[#E8E8E8] font-medium">{format(pendingDate, "d MMMM yyyy", { locale: ru })}</span>
-              </p>
-            )}
-            <button
-              onClick={applyCalendarDate}
-              disabled={!pendingDate}
-              className="w-full py-3.5 rounded-xl font-semibold text-base transition-all bg-[#D71E1B] text-white disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              Применить
-            </button>
+            <div className="px-4 pt-2 pb-4">
+              {pendingDate && (
+                <p className="text-center text-xs text-[#888] mb-2">
+                  {format(pendingDate, "d MMMM yyyy", { locale: ru })}
+                </p>
+              )}
+              <button
+                onClick={applyCalendarDate}
+                disabled={!pendingDate}
+                className="w-full py-3 rounded-xl font-semibold text-sm transition-all bg-[#D71E1B] text-white disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                Применить
+              </button>
+            </div>
           </div>
         </div>
       )}
