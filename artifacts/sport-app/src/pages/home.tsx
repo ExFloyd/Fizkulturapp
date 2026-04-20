@@ -37,7 +37,7 @@ function FilterDropdown({ label, filterKey, options, selected, onToggle, special
   }, [open]);
 
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative shrink-0" ref={ref}>
       <button
         onClick={() => setOpen(o => !o)}
         className={cn(
@@ -228,7 +228,7 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 mb-5 flex-wrap">
+      <div className="flex items-center gap-2 mb-5 overflow-x-auto scrollbar-hide -mx-4 px-4">
         <FilterDropdown
           label="Вид спорта"
           filterKey="sport"
@@ -247,7 +247,7 @@ export default function Home() {
           hasValue={selectedDistricts.length > 0}
         />
 
-        <div className="relative" ref={dateDropdownRef}>
+        <div className="relative shrink-0" ref={dateDropdownRef}>
           <button
             onClick={() => setDateDropdownOpen(o => !o)}
             className={cn(
