@@ -41,6 +41,7 @@ export const ListEventsResponseItem = zod.object({
   maxParticipants: zod.number().nullable(),
   createdByTelegramId: zod.string(),
   isJoined: zod.boolean(),
+  level: zod.string().nullable(),
   createdAt: zod.string(),
 });
 export const ListEventsResponse = zod.array(ListEventsResponseItem);
@@ -61,6 +62,7 @@ export const CreateEventBody = zod.object({
   latitude: zod.number(),
   longitude: zod.number(),
   maxParticipants: zod.number().nullish(),
+  level: zod.string().nullish(),
   createdByTelegramId: zod.string(),
 });
 
@@ -92,6 +94,7 @@ export const GetEventResponse = zod.object({
   maxParticipants: zod.number().nullable(),
   createdByTelegramId: zod.string(),
   isJoined: zod.boolean(),
+  level: zod.string().nullable(),
   createdAt: zod.string(),
 });
 
@@ -153,6 +156,7 @@ export const GetUserEventsResponseItem = zod.object({
   maxParticipants: zod.number().nullable(),
   createdByTelegramId: zod.string(),
   isJoined: zod.boolean(),
+  level: zod.string().nullable(),
   createdAt: zod.string(),
 });
 export const GetUserEventsResponse = zod.array(GetUserEventsResponseItem);

@@ -20,5 +20,7 @@ export interface CreateEventBody {
   longitude: number;
   /** @nullable */
   maxParticipants?: number | null;
+  /** @nullable */
+  level?: string | null;
   createdByTelegramId: string;
 }

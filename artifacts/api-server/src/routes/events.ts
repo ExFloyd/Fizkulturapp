@@ -34,6 +34,7 @@ function buildEventWithCount(telegramUserId?: string) {
       createdByTelegramId: eventsTable.createdByTelegramId,
       createdAt: eventsTable.createdAt,
       participantCount: sql<number>`(SELECT COUNT(*) FROM participants WHERE participants.event_id = events.id)::int`,
+      level: eventsTable.level,
     })
     .from(eventsTable);
 }

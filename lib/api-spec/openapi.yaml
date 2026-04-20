@@ -252,6 +252,8 @@ components:
           type: string
         isJoined:
           type: boolean
+        level:
+          type: ["string", "null"]
         createdAt:
           type: string
       required:
@@ -271,6 +273,7 @@ components:
         - maxParticipants
         - createdByTelegramId
         - isJoined
+        - level
         - createdAt
 
     CreateEventBody:
@@ -300,6 +303,8 @@ components:
           type: number
         maxParticipants:
           type: ["integer", "null"]
+        level:
+          type: ["string", "null"]
         createdByTelegramId:
           type: string
       required:

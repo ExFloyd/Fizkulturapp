@@ -14,7 +14,7 @@ export function BottomNav() {
   ];
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 w-full max-w-[430px] mx-auto bg-[#0F1923] border-t border-[#1F2937] z-50 pb-[env(safe-area-inset-bottom)]">
+    <div className="fixed bottom-0 left-0 right-0 w-full max-w-[430px] mx-auto bg-[#1E1E1E] border-t border-[#333333] z-50 pb-[env(safe-area-inset-bottom)]">
       <div className="flex justify-around items-center h-16 px-2">
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -23,7 +23,7 @@ export function BottomNav() {
           if (tab.isProminent) {
             return (
               <Link key={tab.href} href={tab.href} className="flex flex-col items-center justify-center relative -top-4 w-16">
-                <div className="w-14 h-14 rounded-full bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/30">
+                <div className="w-14 h-14 rounded-full bg-[#FBD25A] flex items-center justify-center text-[#1E1E1E] shadow-lg shadow-[#FBD25A]/20">
                   <Icon className="w-7 h-7" />
                 </div>
               </Link>
@@ -33,9 +33,9 @@ export function BottomNav() {
           return (
             <Link key={tab.href} href={tab.href} className={cn(
               "flex flex-col items-center justify-center w-16 h-full gap-1 transition-colors",
-              isActive ? "text-blue-500" : "text-gray-400 hover:text-gray-300"
+              isActive ? "text-[#FBD25A]" : "text-[#666666] hover:text-[#999999]"
             )}>
-              <Icon className={cn("w-5 h-5", isActive && "fill-blue-500/20")} />
+              <Icon className={cn("w-5 h-5", isActive && "stroke-[#FBD25A]")} />
               <span className="text-[10px] font-medium tracking-tight">{tab.label}</span>
             </Link>
           );

@@ -27,6 +27,8 @@ export interface Event {
   maxParticipants: number | null;
   createdByTelegramId: string;
   isJoined: boolean;
+  /** @nullable */
+  level: string | null;
   createdAt: string;
 }
 
@@ -44,6 +46,8 @@ export interface CreateEventBody {
   longitude: number;
   /** @nullable */
   maxParticipants?: number | null;
+  /** @nullable */
+  level?: string | null;
   createdByTelegramId: string;
 }
 

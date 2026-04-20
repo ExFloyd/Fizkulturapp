@@ -1,84 +1,291 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { Layout } from "@/components/layout";
 import { EventCard } from "@/components/event-card";
 import { useListEvents, useListActivityTypes, useListDistricts } from "@workspace/api-client-react";
 import { getTelegramUser } from "@/lib/telegram";
 import { Spinner } from "@/components/ui/spinner";
+import { ChevronDown, Check, X, Calendar as CalendarIcon } from "lucide-react";
+import { DayPicker } from "react-day-picker";
+import { format, isToday, isTomorrow, addDays } from "date-fns";
+import { ru } from "date-fns/locale";
+import { cn } from "@/lib/utils";
+
+type FilterKey = "sport" | "district" | "date" | "level";
+
+interface FilterDropdownProps {
+  label: string;
+  filterKey: FilterKey;
+  options: string[];
+  selected: string[];
+  onToggle: (key: FilterKey, value: string) => void;
+  specialContent?: React.ReactNode;
+  hasValue: boolean;
+}
+
+function FilterDropdown({ label, filterKey, options, selected, onToggle, specialContent, hasValue }: FilterDropdownProps) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    }
+    if (open) document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [open]);
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        onClick={() => setOpen(o => !o)}
+        className={cn(
+          "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap border",
+          hasValue
+            ? "border-[#FBD25A] text-[#FBD25A] bg-[#FBD25A]/10"
+            : "border-[#3A3A3A] text-[#999999] bg-transparent hover:border-[#555555] hover:text-[#CCCCCC]"
+        )}
+      >
+        <span>{label}</span>
+        <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", open && "rotate-180")} />
+      </button>
+
+      {open && (
+        <div className="absolute top-full left-0 mt-1.5 min-w-[180px] bg-[#252525] border border-[#3A3A3A] rounded-xl shadow-xl z-50 overflow-hidden">
+          {specialContent}
+          {options.map(opt => (
+            <button
+              key={opt}
+              onClick={() => onToggle(filterKey, opt)}
+              className="flex items-center justify-between w-full px-4 py-2.5 text-sm text-[#E8E8E8] hover:bg-[#333333] transition-colors"
+            >
+              <span>{opt}</span>
+              {selected.includes(opt) && <Check className="w-4 h-4 text-[#FBD25A]" />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const LEVEL_OPTIONS = ["Начинающий", "Любитель", "Высокий уровень"];
 
 export default function Home() {
   const user = getTelegramUser();
-  const [selectedActivity, setSelectedActivity] = useState<string>("");
-  const [selectedDistrict, setSelectedDistrict] = useState<string>("");
+  const [selectedSports, setSelectedSports] = useState<string[]>([]);
+  const [selectedDistricts, setSelectedDistricts] = useState<string[]>([]);
+  const [selectedLevels, setSelectedLevels] = useState<string[]>([]);
+  const [selectedDates, setSelectedDates] = useState<string[]>([]);
+  const [calendarDate, setCalendarDate] = useState<Date | undefined>(undefined);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const calendarRef = useRef<HTMLDivElement>(null);
+  const [dateDropdownOpen, setDateDropdownOpen] = useState(false);
+  const dateDropdownRef = useRef<HTMLDivElement>(null);
 
   const { data: events, isLoading: loadingEvents } = useListEvents({ telegramUserId: user.id });
   const { data: activities } = useListActivityTypes();
   const { data: districts } = useListDistricts();
 
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (dateDropdownRef.current && !dateDropdownRef.current.contains(e.target as Node)) {
+        setDateDropdownOpen(false);
+        setCalendarOpen(false);
+      }
+    }
+    if (dateDropdownOpen) document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [dateDropdownOpen]);
+
+  function toggleFilter(key: FilterKey, value: string) {
+    if (key === "sport") {
+      setSelectedSports(prev => prev.includes(value) ? prev.filter(v => v !== value) : [...prev, value]);
+    } else if (key === "district") {
+      setSelectedDistricts(prev => prev.includes(value) ? prev.filter(v => v !== value) : [...prev, value]);
+    } else if (key === "level") {
+      setSelectedLevels(prev => prev.includes(value) ? prev.filter(v => v !== value) : [...prev, value]);
+    } else if (key === "date") {
+      setSelectedDates(prev => prev.includes(value) ? prev.filter(v => v !== value) : [...prev, value]);
+    }
+  }
+
+  function toggleCalendarDate(date: Date | undefined) {
+    setCalendarDate(date);
+    if (date) {
+      const formatted = format(date, "yyyy-MM-dd");
+      setSelectedDates(prev => {
+        const withoutCalendar = prev.filter(d => d !== "сегодня" && d !== "завтра" && d !== formatted);
+        return [...withoutCalendar, formatted];
+      });
+    }
+  }
+
+  function clearAllFilters() {
+    setSelectedSports([]);
+    setSelectedDistricts([]);
+    setSelectedLevels([]);
+    setSelectedDates([]);
+    setCalendarDate(undefined);
+  }
+
+  const hasAnyFilter = selectedSports.length > 0 || selectedDistricts.length > 0 || selectedLevels.length > 0 || selectedDates.length > 0;
+
   const filteredEvents = useMemo(() => {
     if (!events) return [];
+    const today = format(new Date(), "yyyy-MM-dd");
+    const tomorrow = format(addDays(new Date(), 1), "yyyy-MM-dd");
+
     return events.filter(e => {
-      if (selectedActivity && e.activityType !== selectedActivity) return false;
-      if (selectedDistrict && e.district !== selectedDistrict) return false;
+      if (selectedSports.length > 0 && !selectedSports.includes(e.activityType)) return false;
+      if (selectedDistricts.length > 0 && !selectedDistricts.includes(e.district)) return false;
+      if (selectedLevels.length > 0) {
+        if (!e.level || !selectedLevels.includes(e.level)) return false;
+      }
+      if (selectedDates.length > 0) {
+        const matchesDate = selectedDates.some(d => {
+          if (d === "сегодня") return e.date === today;
+          if (d === "завтра") return e.date === tomorrow;
+          return e.date === d;
+        });
+        if (!matchesDate) return false;
+      }
       return true;
     });
-  }, [events, selectedActivity, selectedDistrict]);
+  }, [events, selectedSports, selectedDistricts, selectedLevels, selectedDates]);
+
+  const dateHasValue = selectedDates.length > 0;
+  const calendarSelected = calendarDate ? format(calendarDate, "yyyy-MM-dd") : undefined;
+
+  const dateSpecialContent = (
+    <div className="border-b border-[#3A3A3A]">
+      <button
+        onClick={() => toggleFilter("date", "сегодня")}
+        className="flex items-center justify-between w-full px-4 py-2.5 text-sm text-[#E8E8E8] hover:bg-[#333333] transition-colors"
+      >
+        <span>Сегодня</span>
+        {selectedDates.includes("сегодня") && <Check className="w-4 h-4 text-[#FBD25A]" />}
+      </button>
+      <button
+        onClick={() => toggleFilter("date", "завтра")}
+        className="flex items-center justify-between w-full px-4 py-2.5 text-sm text-[#E8E8E8] hover:bg-[#333333] transition-colors"
+      >
+        <span>Завтра</span>
+        {selectedDates.includes("завтра") && <Check className="w-4 h-4 text-[#FBD25A]" />}
+      </button>
+      <button
+        onClick={() => setCalendarOpen(o => !o)}
+        className="flex items-center justify-between w-full px-4 py-2.5 text-sm text-[#E8E8E8] hover:bg-[#333333] transition-colors"
+      >
+        <span className="flex items-center gap-2">
+          <CalendarIcon className="w-4 h-4 text-[#FBD25A]" />
+          {calendarDate ? format(calendarDate, "d MMM", { locale: ru }) : "Выбрать дату"}
+        </span>
+        <ChevronDown className={cn("w-3.5 h-3.5 transition-transform text-[#666666]", calendarOpen && "rotate-180")} />
+      </button>
+      {calendarOpen && (
+        <div className="px-2 pb-2">
+          <DayPicker
+            mode="single"
+            selected={calendarDate}
+            onSelect={toggleCalendarDate}
+            locale={ru}
+            disabled={{ before: new Date() }}
+            classNames={{
+              root: "text-xs",
+              months: "flex flex-col",
+              month: "space-y-1",
+              caption: "flex justify-center items-center px-2 py-1",
+              caption_label: "text-[#E8E8E8] text-xs font-semibold",
+              nav: "flex items-center gap-1",
+              nav_button: "w-6 h-6 rounded text-[#999] hover:text-[#FBD25A] flex items-center justify-center",
+              table: "w-full border-collapse",
+              head_row: "flex",
+              head_cell: "text-[#666] rounded-md w-7 text-[10px] font-normal text-center",
+              row: "flex w-full mt-0.5",
+              cell: "text-center text-xs p-0 relative",
+              day: "h-7 w-7 rounded-lg font-normal text-[#E8E8E8] hover:bg-[#3A3A3A] transition-colors text-[11px]",
+              day_selected: "bg-[#FBD25A] text-[#1E1E1E] hover:bg-[#FBD25A] font-semibold",
+              day_today: "text-[#FBD25A] font-semibold",
+              day_outside: "text-[#444]",
+              day_disabled: "text-[#444] opacity-40",
+            }}
+          />
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <Layout>
-      <div className="mb-6">
-        <h1 className="text-3xl font-extrabold text-white mb-1">SportMeet</h1>
-        <p className="text-gray-400 text-sm">Найди спорт поблизости</p>
+      <div className="mb-5 text-center">
+        <h1 className="text-2xl font-extrabold text-[#FBD25A] tracking-tight">Физкультура</h1>
+        <p className="text-[#666666] text-xs mt-0.5">Найди занятие рядом</p>
       </div>
 
-      <div className="flex flex-col gap-3 mb-6">
-        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+      <div className="flex items-center gap-2 mb-5 flex-wrap">
+        <FilterDropdown
+          label="Вид спорта"
+          filterKey="sport"
+          options={activities ?? []}
+          selected={selectedSports}
+          onToggle={toggleFilter}
+          hasValue={selectedSports.length > 0}
+        />
+
+        <FilterDropdown
+          label="Район"
+          filterKey="district"
+          options={districts ?? []}
+          selected={selectedDistricts}
+          onToggle={toggleFilter}
+          hasValue={selectedDistricts.length > 0}
+        />
+
+        <div className="relative" ref={dateDropdownRef}>
           <button
-            onClick={() => setSelectedActivity("")}
-            className={`whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
-              !selectedActivity ? "bg-blue-600 text-white" : "bg-[#1F2937] text-gray-300 hover:bg-[#374151]"
-            }`}
+            onClick={() => setDateDropdownOpen(o => !o)}
+            className={cn(
+              "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap border",
+              dateHasValue
+                ? "border-[#FBD25A] text-[#FBD25A] bg-[#FBD25A]/10"
+                : "border-[#3A3A3A] text-[#999999] bg-transparent hover:border-[#555555] hover:text-[#CCCCCC]"
+            )}
           >
-            Все виды
+            <span>Дата</span>
+            <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", dateDropdownOpen && "rotate-180")} />
           </button>
-          {activities?.map(activity => (
-            <button
-              key={activity}
-              onClick={() => setSelectedActivity(activity)}
-              className={`whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                selectedActivity === activity ? "bg-blue-600 text-white" : "bg-[#1F2937] text-gray-300 hover:bg-[#374151]"
-              }`}
-            >
-              {activity}
-            </button>
-          ))}
+          {dateDropdownOpen && (
+            <div className="absolute top-full left-0 mt-1.5 min-w-[200px] bg-[#252525] border border-[#3A3A3A] rounded-xl shadow-xl z-50 overflow-hidden">
+              {dateSpecialContent}
+            </div>
+          )}
         </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+        <FilterDropdown
+          label="Уровень"
+          filterKey="level"
+          options={LEVEL_OPTIONS}
+          selected={selectedLevels}
+          onToggle={toggleFilter}
+          hasValue={selectedLevels.length > 0}
+        />
+
+        {hasAnyFilter && (
           <button
-            onClick={() => setSelectedDistrict("")}
-            className={`whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
-              !selectedDistrict ? "bg-blue-600 text-white" : "bg-[#1F2937] text-gray-300 hover:bg-[#374151]"
-            }`}
+            onClick={clearAllFilters}
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs text-[#D71E1B] border border-[#D71E1B]/40 hover:bg-[#D71E1B]/10 transition-colors"
           >
-            Все районы
+            <X className="w-3.5 h-3.5" />
+            Сбросить
           </button>
-          {districts?.map(district => (
-            <button
-              key={district}
-              onClick={() => setSelectedDistrict(district)}
-              className={`whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                selectedDistrict === district ? "bg-blue-600 text-white" : "bg-[#1F2937] text-gray-300 hover:bg-[#374151]"
-              }`}
-            >
-              {district}
-            </button>
-          ))}
-        </div>
+        )}
       </div>
 
       {loadingEvents ? (
         <div className="flex-1 flex items-center justify-center">
-          <Spinner size="lg" className="text-blue-500" />
+          <Spinner size="lg" className="text-[#FBD25A]" />
         </div>
       ) : filteredEvents.length > 0 ? (
         <div className="space-y-1 pb-4">
@@ -88,12 +295,12 @@ export default function Home() {
         </div>
       ) : (
         <div className="flex-1 flex flex-col items-center justify-center text-center mt-10">
-          <div className="w-16 h-16 bg-[#1F2937] rounded-full flex items-center justify-center mb-4">
-            <span className="text-2xl text-gray-500">🎾</span>
+          <div className="w-16 h-16 bg-[#252525] rounded-full flex items-center justify-center mb-4">
+            <span className="text-2xl">🎾</span>
           </div>
-          <h3 className="text-lg font-medium text-white mb-2">Ничего не найдено</h3>
-          <p className="text-gray-400 text-sm max-w-[250px]">
-            Попробуйте изменить фильтры или создайте свое событие
+          <h3 className="text-lg font-semibold text-[#E8E8E8] mb-2">Ничего не найдено</h3>
+          <p className="text-[#666666] text-sm max-w-[250px]">
+            Попробуйте изменить фильтры или создайте своё событие
           </p>
         </div>
       )}

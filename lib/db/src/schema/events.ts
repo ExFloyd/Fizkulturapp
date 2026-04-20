@@ -16,6 +16,7 @@ export const eventsTable = pgTable("events", {
   latitude: real("latitude").notNull(),
   longitude: real("longitude").notNull(),
   maxParticipants: integer("max_participants"),
+  level: text("level"),
   createdByTelegramId: text("created_by_telegram_id").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),

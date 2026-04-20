@@ -24,5 +24,7 @@ export interface Event {
   maxParticipants: number | null;
   createdByTelegramId: string;
   isJoined: boolean;
+  /** @nullable */
+  level: string | null;
   createdAt: string;
 }
