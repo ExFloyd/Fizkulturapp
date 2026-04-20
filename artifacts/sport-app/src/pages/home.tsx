@@ -43,7 +43,7 @@ function FilterDropdown({ label, filterKey, options, selected, onToggle, special
         className={cn(
           "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap border",
           hasValue
-            ? "border-[#FBD25A] text-[#FBD25A] bg-[#FBD25A]/10"
+            ? "border-[#D71E1B] text-[#D71E1B] bg-[#D71E1B]/10"
             : "border-[#3A3A3A] text-[#999999] bg-transparent hover:border-[#555555] hover:text-[#CCCCCC]"
         )}
       >
@@ -61,7 +61,7 @@ function FilterDropdown({ label, filterKey, options, selected, onToggle, special
               className="flex items-center justify-between w-full px-4 py-2.5 text-sm text-[#E8E8E8] hover:bg-[#333333] transition-colors"
             >
               <span>{opt}</span>
-              {selected.includes(opt) && <Check className="w-4 h-4 text-[#FBD25A]" />}
+              {selected.includes(opt) && <Check className="w-4 h-4 text-[#D71E1B]" />}
             </button>
           ))}
         </div>
@@ -165,21 +165,21 @@ export default function Home() {
         className="flex items-center justify-between w-full px-4 py-2.5 text-sm text-[#E8E8E8] hover:bg-[#333333] transition-colors"
       >
         <span>Сегодня</span>
-        {selectedDates.includes("сегодня") && <Check className="w-4 h-4 text-[#FBD25A]" />}
+        {selectedDates.includes("сегодня") && <Check className="w-4 h-4 text-[#D71E1B]" />}
       </button>
       <button
         onClick={() => toggleFilter("date", "завтра")}
         className="flex items-center justify-between w-full px-4 py-2.5 text-sm text-[#E8E8E8] hover:bg-[#333333] transition-colors"
       >
         <span>Завтра</span>
-        {selectedDates.includes("завтра") && <Check className="w-4 h-4 text-[#FBD25A]" />}
+        {selectedDates.includes("завтра") && <Check className="w-4 h-4 text-[#D71E1B]" />}
       </button>
       <button
         onClick={() => setCalendarOpen(o => !o)}
         className="flex items-center justify-between w-full px-4 py-2.5 text-sm text-[#E8E8E8] hover:bg-[#333333] transition-colors"
       >
         <span className="flex items-center gap-2">
-          <CalendarIcon className="w-4 h-4 text-[#FBD25A]" />
+          <CalendarIcon className="w-4 h-4 text-[#D71E1B]" />
           {calendarDate ? format(calendarDate, "d MMM", { locale: ru }) : "Выбрать дату"}
         </span>
         <ChevronDown className={cn("w-3.5 h-3.5 transition-transform text-[#666666]", calendarOpen && "rotate-180")} />
@@ -206,8 +206,8 @@ export default function Home() {
               row: "flex w-full mt-0.5",
               cell: "text-center text-xs p-0 relative",
               day: "h-7 w-7 rounded-lg font-normal text-[#E8E8E8] hover:bg-[#3A3A3A] transition-colors text-[11px]",
-              day_selected: "bg-[#FBD25A] text-[#1E1E1E] hover:bg-[#FBD25A] font-semibold",
-              day_today: "text-[#FBD25A] font-semibold",
+              day_selected: "bg-[#D71E1B] text-white hover:bg-[#D71E1B] font-semibold",
+              day_today: "text-[#D71E1B] font-semibold",
               day_outside: "text-[#444]",
               day_disabled: "text-[#444] opacity-40",
             }}
@@ -221,7 +221,11 @@ export default function Home() {
     <Layout>
       <div className="mb-5 text-center">
         <h1 className="text-2xl font-extrabold text-[#FBD25A] tracking-tight">Физкультура</h1>
-        <p className="text-[#666666] text-xs mt-0.5">Найди занятие рядом</p>
+        <div className="flex items-center justify-center gap-1.5 mt-1">
+          <span className="block w-6 h-[2px] bg-[#D71E1B] rounded-full" />
+          <p className="text-[#666666] text-xs">Найди занятие рядом</p>
+          <span className="block w-6 h-[2px] bg-[#D71E1B] rounded-full" />
+        </div>
       </div>
 
       <div className="flex items-center gap-2 mb-5 flex-wrap">
@@ -249,7 +253,7 @@ export default function Home() {
             className={cn(
               "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap border",
               dateHasValue
-                ? "border-[#FBD25A] text-[#FBD25A] bg-[#FBD25A]/10"
+                ? "border-[#D71E1B] text-[#D71E1B] bg-[#D71E1B]/10"
                 : "border-[#3A3A3A] text-[#999999] bg-transparent hover:border-[#555555] hover:text-[#CCCCCC]"
             )}
           >

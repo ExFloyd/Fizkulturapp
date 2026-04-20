@@ -23,7 +23,7 @@ export function BottomNav() {
           if (tab.isProminent) {
             return (
               <Link key={tab.href} href={tab.href} className="flex flex-col items-center justify-center relative -top-4 w-16">
-                <div className="w-14 h-14 rounded-full bg-[#FBD25A] flex items-center justify-center text-[#1E1E1E] shadow-lg shadow-[#FBD25A]/20">
+                <div className="w-14 h-14 rounded-full bg-[#D71E1B] flex items-center justify-center text-white shadow-lg shadow-[#D71E1B]/30">
                   <Icon className="w-7 h-7" />
                 </div>
               </Link>
