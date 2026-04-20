@@ -4,8 +4,8 @@ import { EventCard } from "@/components/event-card";
 import { useListEvents, useListActivityTypes, useListDistricts } from "@workspace/api-client-react";
 import { getTelegramUser } from "@/lib/telegram";
 import { Spinner } from "@/components/ui/spinner";
-import { ChevronDown, Check, X, Calendar as CalendarIcon } from "lucide-react";
-import { DayPicker } from "react-day-picker";
+import { ChevronDown, ChevronLeft, ChevronRight, Check, X, Calendar as CalendarIcon } from "lucide-react";
+import { DayPicker, type DayButtonProps } from "react-day-picker";
 import { format, isToday, isTomorrow, addDays } from "date-fns";
 import { ru } from "date-fns/locale";
 import { cn } from "@/lib/utils";
@@ -340,22 +340,40 @@ export default function Home() {
                 disabled={{ before: new Date() }}
                 classNames={{
                   root: "w-full",
-                  months: "flex flex-col w-full",
+                  months: "w-full",
                   month: "w-full",
-                  caption: "flex items-center px-1 mb-3",
-                  caption_label: "text-[#E8E8E8] text-sm font-semibold capitalize flex-1",
+                  month_caption: "flex items-center mb-3 px-1",
+                  caption_label: "flex-1 text-[#E8E8E8] text-sm font-semibold capitalize",
                   nav: "flex items-center gap-1",
-                  nav_button: "w-8 h-8 rounded-full bg-[#333] text-[#AAAAAA] hover:bg-[#3A3A3A] flex items-center justify-center transition-colors",
-                  table: "w-full border-collapse",
-                  head_row: "flex justify-between mb-1",
-                  head_cell: "text-[#FBD25A] text-xs font-semibold text-center flex-1",
-                  row: "flex justify-between",
-                  cell: "text-center flex-1 flex items-center justify-center",
-                  day: "h-9 w-9 mx-auto rounded-xl font-normal text-[#E8E8E8] hover:bg-[#3A3A3A] transition-colors text-sm",
-                  day_selected: "bg-[#D71E1B] text-white hover:bg-[#D71E1B] font-semibold rounded-xl",
-                  day_today: "text-[#D71E1B] font-bold",
-                  day_outside: "text-[#3A3A3A]",
-                  day_disabled: "text-[#333] opacity-50",
+                  button_previous: "w-8 h-8 rounded-full bg-[#333] text-[#AAAAAA] hover:bg-[#3A3A3A] flex items-center justify-center transition-colors aria-disabled:opacity-30",
+                  button_next: "w-8 h-8 rounded-full bg-[#333] text-[#AAAAAA] hover:bg-[#3A3A3A] flex items-center justify-center transition-colors aria-disabled:opacity-30",
+                  month_grid: "w-full",
+                  weekdays: "flex mb-1",
+                  weekday: "flex-1 text-[#FBD25A] text-xs font-semibold text-center py-1",
+                  weeks: "w-full",
+                  week: "flex",
+                  day: "flex-1 flex items-center justify-center p-0.5",
+                  day_button: "w-full aspect-square rounded-xl text-sm transition-colors",
+                }}
+                components={{
+                  DayButton: ({ day, modifiers, ...props }: DayButtonProps) => (
+                    <button
+                      {...props}
+                      className={cn(
+                        "w-full aspect-square rounded-xl text-sm transition-colors flex items-center justify-center",
+                        modifiers.selected
+                          ? "bg-[#D71E1B] text-white font-semibold"
+                          : modifiers.today
+                            ? "text-[#D71E1B] font-bold hover:bg-[#3A3A3A]"
+                            : "text-[#E8E8E8] hover:bg-[#3A3A3A]",
+                        (modifiers.outside || modifiers.disabled) && "opacity-25 pointer-events-none",
+                      )}
+                    />
+                  ),
+                  Chevron: ({ orientation }) =>
+                    orientation === "left"
+                      ? <ChevronLeft className="w-4 h-4" />
+                      : <ChevronRight className="w-4 h-4" />,
                 }}
               />
             </div>
