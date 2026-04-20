@@ -24,11 +24,25 @@ interface FilterDropdownProps {
 
 function FilterDropdown({ label, filterKey, options, selected, onToggle, specialContent, hasValue }: FilterDropdownProps) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+  const [panelStyle, setPanelStyle] = useState<React.CSSProperties>({});
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  const openDropdown = () => {
+    if (btnRef.current) {
+      const r = btnRef.current.getBoundingClientRect();
+      setPanelStyle({ position: "fixed", top: r.bottom + 6, left: r.left, minWidth: 180, zIndex: 9999 });
+    }
+    setOpen(o => !o);
+  };
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        btnRef.current && !btnRef.current.contains(target) &&
+        panelRef.current && !panelRef.current.contains(target)
+      ) {
         setOpen(false);
       }
     }
@@ -37,9 +51,10 @@ function FilterDropdown({ label, filterKey, options, selected, onToggle, special
   }, [open]);
 
   return (
-    <div className="relative shrink-0" ref={ref}>
+    <div className="shrink-0">
       <button
-        onClick={() => setOpen(o => !o)}
+        ref={btnRef}
+        onClick={openDropdown}
         className={cn(
           "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap border",
           hasValue
@@ -52,7 +67,7 @@ function FilterDropdown({ label, filterKey, options, selected, onToggle, special
       </button>
 
       {open && (
-        <div className="absolute top-full left-0 mt-1.5 min-w-[180px] bg-[#252525] border border-[#3A3A3A] rounded-xl shadow-xl z-50 overflow-hidden">
+        <div ref={panelRef} style={panelStyle} className="bg-[#252525] border border-[#3A3A3A] rounded-xl shadow-xl overflow-hidden">
           {specialContent}
           {options.map(opt => (
             <button
@@ -83,6 +98,8 @@ export default function Home() {
   const calendarRef = useRef<HTMLDivElement>(null);
   const [dateDropdownOpen, setDateDropdownOpen] = useState(false);
   const dateDropdownRef = useRef<HTMLDivElement>(null);
+  const dateBtnRef = useRef<HTMLButtonElement>(null);
+  const [datePanelStyle, setDatePanelStyle] = useState<React.CSSProperties>({});
 
   const { data: events, isLoading: loadingEvents } = useListEvents({ telegramUserId: user.id });
   const { data: activities } = useListActivityTypes();
@@ -90,7 +107,11 @@ export default function Home() {
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
-      if (dateDropdownRef.current && !dateDropdownRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        dateBtnRef.current && !dateBtnRef.current.contains(target) &&
+        dateDropdownRef.current && !dateDropdownRef.current.contains(target)
+      ) {
         setDateDropdownOpen(false);
         setCalendarOpen(false);
       }
@@ -247,9 +268,16 @@ export default function Home() {
           hasValue={selectedDistricts.length > 0}
         />
 
-        <div className="relative shrink-0" ref={dateDropdownRef}>
+        <div className="shrink-0">
           <button
-            onClick={() => setDateDropdownOpen(o => !o)}
+            ref={dateBtnRef}
+            onClick={() => {
+              if (dateBtnRef.current) {
+                const r = dateBtnRef.current.getBoundingClientRect();
+                setDatePanelStyle({ position: "fixed", top: r.bottom + 6, left: r.left, minWidth: 210, zIndex: 9999 });
+              }
+              setDateDropdownOpen(o => !o);
+            }}
             className={cn(
               "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap border",
               dateHasValue
@@ -261,7 +289,7 @@ export default function Home() {
             <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", dateDropdownOpen && "rotate-180")} />
           </button>
           {dateDropdownOpen && (
-            <div className="absolute top-full left-0 mt-1.5 min-w-[200px] bg-[#252525] border border-[#3A3A3A] rounded-xl shadow-xl z-50 overflow-hidden">
+            <div ref={dateDropdownRef} style={datePanelStyle} className="bg-[#252525] border border-[#3A3A3A] rounded-xl shadow-xl overflow-hidden">
               {dateSpecialContent}
             </div>
           )}
