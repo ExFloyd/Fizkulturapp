@@ -94,8 +94,9 @@ export default function Home() {
   const [selectedLevels, setSelectedLevels] = useState<string[]>([]);
   const [selectedDates, setSelectedDates] = useState<string[]>([]);
   const [calendarDate, setCalendarDate] = useState<Date | undefined>(undefined);
-  const [calendarOpen, setCalendarOpen] = useState(false);
-  const calendarRef = useRef<HTMLDivElement>(null);
+  const [calendarModalOpen, setCalendarModalOpen] = useState(false);
+  const [pendingDate, setPendingDate] = useState<Date | undefined>(undefined);
+  const [calendarMonth, setCalendarMonth] = useState<Date>(new Date());
   const [dateDropdownOpen, setDateDropdownOpen] = useState(false);
   const dateDropdownRef = useRef<HTMLDivElement>(null);
   const dateBtnRef = useRef<HTMLButtonElement>(null);
@@ -132,15 +133,17 @@ export default function Home() {
     }
   }
 
-  function toggleCalendarDate(date: Date | undefined) {
-    setCalendarDate(date);
-    if (date) {
-      const formatted = format(date, "yyyy-MM-dd");
+  function applyCalendarDate() {
+    if (pendingDate) {
+      const formatted = format(pendingDate, "yyyy-MM-dd");
+      setCalendarDate(pendingDate);
       setSelectedDates(prev => {
-        const withoutCalendar = prev.filter(d => d !== "сегодня" && d !== "завтра" && d !== formatted);
-        return [...withoutCalendar, formatted];
+        const withoutPrev = prev.filter(d => d !== "сегодня" && d !== "завтра" && !/^\d{4}-\d{2}-\d{2}$/.test(d));
+        return [...withoutPrev, formatted];
       });
     }
+    setCalendarModalOpen(false);
+    setDateDropdownOpen(false);
   }
 
   function clearAllFilters() {
@@ -177,64 +180,33 @@ export default function Home() {
   }, [events, selectedSports, selectedDistricts, selectedLevels, selectedDates]);
 
   const dateHasValue = selectedDates.length > 0;
-  const calendarSelected = calendarDate ? format(calendarDate, "yyyy-MM-dd") : undefined;
 
   const dateSpecialContent = (
-    <div className="border-b border-[#3A3A3A]">
+    <div>
       <button
-        onClick={() => toggleFilter("date", "сегодня")}
-        className="flex items-center justify-between w-full px-4 py-2.5 text-sm text-[#E8E8E8] hover:bg-[#333333] transition-colors"
+        onClick={() => { toggleFilter("date", "сегодня"); setDateDropdownOpen(false); }}
+        className="flex items-center justify-between w-full px-4 py-3 text-sm text-[#E8E8E8] hover:bg-[#333333] transition-colors"
       >
         <span>Сегодня</span>
         {selectedDates.includes("сегодня") && <Check className="w-4 h-4 text-[#D71E1B]" />}
       </button>
       <button
-        onClick={() => toggleFilter("date", "завтра")}
-        className="flex items-center justify-between w-full px-4 py-2.5 text-sm text-[#E8E8E8] hover:bg-[#333333] transition-colors"
+        onClick={() => { toggleFilter("date", "завтра"); setDateDropdownOpen(false); }}
+        className="flex items-center justify-between w-full px-4 py-3 text-sm text-[#E8E8E8] hover:bg-[#333333] transition-colors"
       >
         <span>Завтра</span>
         {selectedDates.includes("завтра") && <Check className="w-4 h-4 text-[#D71E1B]" />}
       </button>
       <button
-        onClick={() => setCalendarOpen(o => !o)}
-        className="flex items-center justify-between w-full px-4 py-2.5 text-sm text-[#E8E8E8] hover:bg-[#333333] transition-colors"
+        onClick={() => { setPendingDate(calendarDate); setCalendarModalOpen(true); setDateDropdownOpen(false); }}
+        className="flex items-center justify-between w-full px-4 py-3 text-sm text-[#E8E8E8] hover:bg-[#333333] transition-colors border-t border-[#3A3A3A]"
       >
         <span className="flex items-center gap-2">
           <CalendarIcon className="w-4 h-4 text-[#D71E1B]" />
-          {calendarDate ? format(calendarDate, "d MMM", { locale: ru }) : "Выбрать дату"}
+          {calendarDate ? format(calendarDate, "d MMMM", { locale: ru }) : "Выбрать дату"}
         </span>
-        <ChevronDown className={cn("w-3.5 h-3.5 transition-transform text-[#666666]", calendarOpen && "rotate-180")} />
+        <ChevronDown className="w-3.5 h-3.5 text-[#666666] -rotate-90" />
       </button>
-      {calendarOpen && (
-        <div className="px-2 pb-2">
-          <DayPicker
-            mode="single"
-            selected={calendarDate}
-            onSelect={toggleCalendarDate}
-            locale={ru}
-            disabled={{ before: new Date() }}
-            classNames={{
-              root: "text-xs",
-              months: "flex flex-col",
-              month: "space-y-1",
-              caption: "flex justify-center items-center px-2 py-1",
-              caption_label: "text-[#E8E8E8] text-xs font-semibold",
-              nav: "flex items-center gap-1",
-              nav_button: "w-6 h-6 rounded text-[#999] hover:text-[#FBD25A] flex items-center justify-center",
-              table: "w-full border-collapse",
-              head_row: "flex",
-              head_cell: "text-[#666] rounded-md w-7 text-[10px] font-normal text-center",
-              row: "flex w-full mt-0.5",
-              cell: "text-center text-xs p-0 relative",
-              day: "h-7 w-7 rounded-lg font-normal text-[#E8E8E8] hover:bg-[#3A3A3A] transition-colors text-[11px]",
-              day_selected: "bg-[#D71E1B] text-white hover:bg-[#D71E1B] font-semibold",
-              day_today: "text-[#D71E1B] font-semibold",
-              day_outside: "text-[#444]",
-              day_disabled: "text-[#444] opacity-40",
-            }}
-          />
-        </div>
-      )}
     </div>
   );
 
@@ -334,6 +306,67 @@ export default function Home() {
           <p className="text-[#666666] text-sm max-w-[250px]">
             Попробуйте изменить фильтры или создайте своё событие
           </p>
+        </div>
+      )}
+
+      {calendarModalOpen && (
+        <div className="fixed inset-0 z-[9999] flex flex-col bg-[#1E1E1E]">
+          <div className="flex items-center justify-between px-4 pt-5 pb-4 border-b border-[#2E2E2E]">
+            <button
+              onClick={() => setCalendarModalOpen(false)}
+              className="w-9 h-9 flex items-center justify-center rounded-full bg-[#2D2D2D] text-[#AAAAAA]"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <h2 className="text-base font-bold text-[#E8E8E8]">Выбрать дату</h2>
+            <div className="w-9" />
+          </div>
+
+          <div className="flex-1 flex flex-col items-center justify-start px-4 pt-6">
+            <DayPicker
+              mode="single"
+              selected={pendingDate}
+              onSelect={setPendingDate}
+              month={calendarMonth}
+              onMonthChange={setCalendarMonth}
+              locale={ru}
+              disabled={{ before: new Date() }}
+              classNames={{
+                root: "w-full",
+                months: "flex flex-col w-full",
+                month: "w-full",
+                caption: "flex justify-between items-center px-1 mb-4",
+                caption_label: "text-[#E8E8E8] text-base font-semibold capitalize",
+                nav: "flex items-center gap-2",
+                nav_button: "w-9 h-9 rounded-full bg-[#2D2D2D] text-[#AAAAAA] hover:bg-[#3A3A3A] flex items-center justify-center transition-colors",
+                table: "w-full border-collapse",
+                head_row: "flex justify-between mb-2",
+                head_cell: "text-[#666] text-xs font-medium text-center flex-1",
+                row: "flex justify-between mb-1",
+                cell: "text-center flex-1 flex items-center justify-center",
+                day: "h-10 w-10 mx-auto rounded-xl font-normal text-[#E8E8E8] hover:bg-[#3A3A3A] transition-colors text-sm",
+                day_selected: "bg-[#D71E1B] text-white hover:bg-[#D71E1B] font-semibold rounded-xl",
+                day_today: "text-[#D71E1B] font-bold",
+                day_outside: "text-[#3A3A3A]",
+                day_disabled: "text-[#333] opacity-50",
+              }}
+            />
+          </div>
+
+          <div className="px-4 pb-8 pt-4 border-t border-[#2E2E2E]">
+            {pendingDate && (
+              <p className="text-center text-sm text-[#999999] mb-3">
+                Выбрано: <span className="text-[#E8E8E8] font-medium">{format(pendingDate, "d MMMM yyyy", { locale: ru })}</span>
+              </p>
+            )}
+            <button
+              onClick={applyCalendarDate}
+              disabled={!pendingDate}
+              className="w-full py-3.5 rounded-xl font-semibold text-base transition-all bg-[#D71E1B] text-white disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              Применить
+            </button>
+          </div>
         </div>
       )}
     </Layout>
