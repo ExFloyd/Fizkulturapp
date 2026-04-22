@@ -107,42 +107,48 @@ export default function MapView() {
     <Layout noPadding>
       <div className="relative w-full h-full">
         {isLoading && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#0A1017]">
-            <Spinner size="lg" className="text-blue-500" />
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#1E1E1E]">
+            <Spinner size="lg" className="text-[#FBD25A]" />
           </div>
         )}
         <div ref={mapRef} className="w-full h-full" />
-        
+
         <div className="absolute top-4 right-4 z-20">
-          <button 
+          <button
             onClick={() => setShowFilters(true)}
-            className="w-12 h-12 bg-[#0F1923] border border-[#1F2937] rounded-full shadow-lg flex items-center justify-center text-white relative"
+            className="w-12 h-12 bg-[#D71E1B] rounded-full shadow-lg shadow-[#D71E1B]/40 flex items-center justify-center text-white relative"
           >
             <Filter className="w-5 h-5" />
             {selectedActivity && (
-              <span className="absolute top-0 right-0 w-3 h-3 bg-blue-500 rounded-full border-2 border-[#0F1923]"></span>
+              <span className="absolute top-0 right-0 w-3 h-3 bg-[#FBD25A] rounded-full border-2 border-[#1E1E1E]"></span>
             )}
           </button>
         </div>
 
         {showFilters && (
-          <div className="absolute inset-0 z-30 bg-black/60 backdrop-blur-sm flex items-end">
-            <div className="bg-[#0F1923] w-full rounded-t-3xl p-6 pb-24 animate-in slide-in-from-bottom">
+          <div className="absolute inset-0 z-30 bg-black/70 backdrop-blur-sm flex items-end">
+            <div className="bg-[#1E1E1E] w-full rounded-t-3xl p-6 pb-24 animate-in slide-in-from-bottom border-t-2 border-[#D71E1B]">
               <div className="flex justify-between items-center mb-6">
-                <h2 className="text-xl font-bold text-white">Фильтры</h2>
-                <button onClick={() => setShowFilters(false)} className="text-gray-400 p-1">
-                  <X className="w-6 h-6" />
+                <div className="flex items-center gap-2">
+                  <span className="block w-1 h-6 bg-[#D71E1B] rounded-full" />
+                  <h2 className="text-xl font-bold text-[#E8E8E8]">Фильтры</h2>
+                </div>
+                <button onClick={() => setShowFilters(false)} className="w-8 h-8 rounded-full bg-[#252525] text-[#AAAAAA] flex items-center justify-center">
+                  <X className="w-5 h-5" />
                 </button>
               </div>
 
               <div className="mb-6">
-                <h3 className="text-sm text-gray-400 font-medium mb-3">Вид спорта</h3>
+                <h3 className="text-sm text-[#888888] font-medium mb-3">Вид спорта</h3>
                 <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => setSelectedActivity("")}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                      !selectedActivity ? "bg-blue-600 text-white" : "bg-[#1F2937] text-gray-300"
-                    }`}
+                    className={cn(
+                      "px-4 py-2 rounded-full text-sm font-medium transition-colors border",
+                      !selectedActivity
+                        ? "bg-[#D71E1B] border-[#D71E1B] text-white"
+                        : "bg-transparent border-[#3A3A3A] text-[#AAAAAA]"
+                    )}
                   >
                     Все виды
                   </button>
@@ -150,9 +156,12 @@ export default function MapView() {
                     <button
                       key={activity}
                       onClick={() => setSelectedActivity(activity)}
-                      className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                        selectedActivity === activity ? "bg-blue-600 text-white" : "bg-[#1F2937] text-gray-300"
-                      }`}
+                      className={cn(
+                        "px-4 py-2 rounded-full text-sm font-medium transition-colors border",
+                        selectedActivity === activity
+                          ? "bg-[#D71E1B] border-[#D71E1B] text-white"
+                          : "bg-transparent border-[#3A3A3A] text-[#AAAAAA]"
+                      )}
                     >
                       {activity}
                     </button>
@@ -160,9 +169,9 @@ export default function MapView() {
                 </div>
               </div>
 
-              <button 
+              <button
                 onClick={() => setShowFilters(false)}
-                className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold transition-colors"
+                className="w-full py-3.5 bg-[#D71E1B] hover:bg-[#B81815] text-white rounded-xl font-semibold transition-colors shadow-lg shadow-[#D71E1B]/30"
               >
                 Показать ({filteredEvents.length})
               </button>

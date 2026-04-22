@@ -95,8 +95,8 @@ export default function EventDetail() {
   if (isLoading || !event) {
     return (
       <Layout hideNav noPadding>
-        <div className="flex-1 flex items-center justify-center h-screen">
-          <Spinner size="lg" className="text-blue-500" />
+        <div className="flex-1 flex items-center justify-center h-screen bg-[#1E1E1E]">
+          <Spinner size="lg" className="text-[#FBD25A]" />
         </div>
       </Layout>
     );
@@ -139,10 +139,12 @@ export default function EventDetail() {
   if (showSuccess) {
     return (
       <Layout hideNav noPadding>
-        <div className="flex-1 flex flex-col items-center justify-center h-screen bg-[#0A1017]">
-          <CheckCircle2 className="w-20 h-20 text-green-500 mb-4 animate-in zoom-in" />
-          <h2 className="text-2xl font-bold text-white mb-2">Вы успешно записаны!</h2>
-          <p className="text-gray-400">Перенаправление...</p>
+        <div className="flex-1 flex flex-col items-center justify-center h-screen bg-[#1E1E1E]">
+          <div className="w-20 h-20 rounded-full bg-[#D71E1B] flex items-center justify-center mb-4 animate-in zoom-in shadow-lg shadow-[#D71E1B]/40">
+            <CheckCircle2 className="w-12 h-12 text-white" />
+          </div>
+          <h2 className="text-2xl font-bold text-[#E8E8E8] mb-2">Вы успешно записаны!</h2>
+          <p className="text-[#888888]">Перенаправление...</p>
         </div>
       </Layout>
     );
@@ -150,20 +152,20 @@ export default function EventDetail() {
 
   return (
     <Layout hideNav noPadding>
-      <div className="relative h-64 w-full bg-[#1F2937]">
+      <div className="relative h-64 w-full bg-[#252525]">
         <div ref={mapRef} className="absolute inset-0 w-full h-full" />
-        <div className="absolute top-0 left-0 w-full p-4 bg-gradient-to-b from-black/60 to-transparent">
-          <button 
+        <div className="absolute top-0 left-0 w-full p-4 bg-gradient-to-b from-black/70 to-transparent pt-[calc(1rem+env(safe-area-inset-top))]">
+          <button
             onClick={() => window.history.back()}
-            className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center text-white"
+            className="w-10 h-10 rounded-full bg-[#D71E1B] flex items-center justify-center text-white shadow-lg shadow-[#D71E1B]/30"
           >
-            <ArrowLeft className="w-6 h-6" />
+            <ArrowLeft className="w-5 h-5" />
           </button>
         </div>
-        
-        <div className="absolute -bottom-6 right-6">
+
+        <div className="absolute -bottom-5 right-5">
           <div className={cn(
-            "px-4 py-1.5 rounded-full font-bold shadow-lg border-2 border-[#0A1017]",
+            "px-4 py-1.5 rounded-full font-bold text-sm shadow-lg border-2 border-[#1E1E1E]",
             getSportColor(event.activityType)
           )}>
             {event.activityType}
@@ -171,62 +173,64 @@ export default function EventDetail() {
         </div>
       </div>
 
-      <div className="flex-1 bg-[#0A1017] pt-8 px-5 pb-24">
-        <h1 className="text-2xl font-extrabold text-white mb-4 leading-tight">{event.title}</h1>
-        
-        <div className="bg-[#131E2A] rounded-2xl p-4 mb-6 space-y-4 border border-[#1F2937]">
-          <div className="flex items-center text-gray-300">
-            <div className="w-10 h-10 rounded-full bg-[#1F2937] flex items-center justify-center mr-3 shrink-0 text-blue-400">
+      <div className="flex-1 bg-[#1E1E1E] pt-8 px-5 pb-28">
+        <h1 className="text-2xl font-extrabold text-[#E8E8E8] mb-4 leading-tight">{event.title}</h1>
+
+        <div className="bg-[#252525] rounded-2xl p-4 mb-6 space-y-4 border border-[#333333] relative overflow-hidden">
+          <div className="absolute top-0 left-0 bottom-0 w-1 bg-[#D71E1B]" />
+
+          <div className="flex items-center">
+            <div className="w-10 h-10 rounded-full bg-[#D71E1B]/15 border border-[#D71E1B]/30 flex items-center justify-center mr-3 shrink-0 text-[#D71E1B]">
               <CalendarIcon className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-sm text-gray-400 mb-0.5">Дата</p>
-              <p className="font-medium text-white">{dateFormatted}</p>
+              <p className="text-xs text-[#888888] mb-0.5">Дата</p>
+              <p className="font-medium text-[#E8E8E8]">{dateFormatted}</p>
             </div>
           </div>
-          
-          <div className="flex items-center text-gray-300">
-            <div className="w-10 h-10 rounded-full bg-[#1F2937] flex items-center justify-center mr-3 shrink-0 text-blue-400">
+
+          <div className="flex items-center">
+            <div className="w-10 h-10 rounded-full bg-[#D71E1B]/15 border border-[#D71E1B]/30 flex items-center justify-center mr-3 shrink-0 text-[#D71E1B]">
               <Clock className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-sm text-gray-400 mb-0.5">Время</p>
-              <p className="font-medium text-white">{event.time}</p>
+              <p className="text-xs text-[#888888] mb-0.5">Время</p>
+              <p className="font-medium text-[#E8E8E8]">{event.time}</p>
             </div>
           </div>
-          
-          <div className="flex items-center text-gray-300">
-            <div className="w-10 h-10 rounded-full bg-[#1F2937] flex items-center justify-center mr-3 shrink-0 text-blue-400">
+
+          <div className="flex items-center">
+            <div className="w-10 h-10 rounded-full bg-[#D71E1B]/15 border border-[#D71E1B]/30 flex items-center justify-center mr-3 shrink-0 text-[#D71E1B]">
               <MapPin className="w-5 h-5" />
             </div>
-            <div>
-              <p className="text-sm text-gray-400 mb-0.5">Место</p>
-              <p className="font-medium text-white line-clamp-2">{event.address}</p>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs text-[#888888] mb-0.5">Место</p>
+              <p className="font-medium text-[#E8E8E8] line-clamp-2">{event.address}</p>
             </div>
           </div>
-          
+
           {(event.metroStation || event.walkingMinutes) && (
-            <div className="flex items-center text-gray-300">
-              <div className="w-10 h-10 rounded-full bg-[#1F2937] flex items-center justify-center mr-3 shrink-0 text-blue-400">
+            <div className="flex items-center">
+              <div className="w-10 h-10 rounded-full bg-[#D71E1B]/15 border border-[#D71E1B]/30 flex items-center justify-center mr-3 shrink-0 text-[#D71E1B]">
                 <Train className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-sm text-gray-400 mb-0.5">Метро</p>
-                <p className="font-medium text-white">
+                <p className="text-xs text-[#888888] mb-0.5">Метро</p>
+                <p className="font-medium text-[#E8E8E8]">
                   {event.metroStation}
                   {event.walkingMinutes ? ` (${event.walkingMinutes} мин пешком)` : ''}
                 </p>
               </div>
             </div>
           )}
-          
-          <div className="flex items-center text-gray-300">
-            <div className="w-10 h-10 rounded-full bg-[#1F2937] flex items-center justify-center mr-3 shrink-0 text-blue-400">
+
+          <div className="flex items-center">
+            <div className="w-10 h-10 rounded-full bg-[#D71E1B]/15 border border-[#D71E1B]/30 flex items-center justify-center mr-3 shrink-0 text-[#D71E1B]">
               <Users className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-sm text-gray-400 mb-0.5">Участники</p>
-              <p className="font-medium text-white">
+              <p className="text-xs text-[#888888] mb-0.5">Участники</p>
+              <p className="font-medium text-[#E8E8E8]">
                 {event.participantCount} {event.maxParticipants ? `из ${event.maxParticipants}` : ''}
               </p>
             </div>
@@ -234,35 +238,38 @@ export default function EventDetail() {
         </div>
 
         <div className="mb-6">
-          <h3 className="text-lg font-bold text-white mb-2">Описание</h3>
-          <p className="text-gray-300 leading-relaxed whitespace-pre-wrap">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="block w-1 h-5 bg-[#D71E1B] rounded-full" />
+            <h3 className="text-lg font-bold text-[#E8E8E8]">Описание</h3>
+          </div>
+          <p className="text-[#AAAAAA] leading-relaxed whitespace-pre-wrap">
             {event.description || "Организатор не добавил описание."}
           </p>
         </div>
       </div>
 
-      <div className="fixed bottom-0 left-0 w-full max-w-[430px] mx-auto p-4 bg-[#0F1923] border-t border-[#1F2937] pb-[calc(1rem+env(safe-area-inset-bottom))]">
+      <div className="fixed bottom-0 left-0 w-full max-w-[430px] mx-auto p-4 bg-[#1E1E1E] border-t border-[#333333] pb-[calc(1rem+env(safe-area-inset-bottom))]">
         {isCreator ? (
-          <button disabled className="w-full py-3.5 rounded-xl font-bold bg-[#1F2937] text-gray-400">
+          <button disabled className="w-full py-3.5 rounded-xl font-semibold bg-[#252525] border border-[#333333] text-[#888888]">
             Вы организатор
           </button>
         ) : event.isJoined ? (
-          <button 
+          <button
             onClick={handleLeave}
             disabled={leaveMutation.isPending}
-            className="w-full py-3.5 rounded-xl font-bold bg-[#1F2937] text-gray-300 hover:bg-[#374151] transition-colors"
+            className="w-full py-3.5 rounded-xl font-semibold bg-transparent border border-[#D71E1B] text-[#D71E1B] hover:bg-[#D71E1B]/10 transition-colors"
           >
             {leaveMutation.isPending ? "Отмена..." : "Не участвую"}
           </button>
         ) : isFull ? (
-          <button disabled className="w-full py-3.5 rounded-xl font-bold bg-[#1F2937] text-gray-400">
+          <button disabled className="w-full py-3.5 rounded-xl font-semibold bg-[#252525] border border-[#333333] text-[#888888]">
             Мест нет
           </button>
         ) : (
-          <button 
+          <button
             onClick={handleJoin}
             disabled={joinMutation.isPending}
-            className="w-full py-3.5 rounded-xl font-bold bg-blue-600 hover:bg-blue-700 text-white transition-colors"
+            className="w-full py-3.5 rounded-xl font-semibold bg-[#D71E1B] hover:bg-[#B81815] text-white transition-colors shadow-lg shadow-[#D71E1B]/30 disabled:opacity-50"
           >
             {joinMutation.isPending ? "Запись..." : "Участвую"}
           </button>

@@ -152,23 +152,24 @@ export default function CreateDetails() {
 
   return (
     <Layout hideNav noPadding>
-      <div className="flex flex-col min-h-screen bg-[#0A1017]">
-        <div className="flex items-center p-4 border-b border-[#1F2937] bg-[#0F1923] pt-[calc(1rem+env(safe-area-inset-top))] sticky top-0 z-10">
-          <button 
+      <div className="flex flex-col min-h-screen bg-[#1E1E1E]">
+        <div className="flex items-center p-4 border-b border-[#333333] bg-[#1E1E1E] pt-[calc(1rem+env(safe-area-inset-top))] sticky top-0 z-10">
+          <button
             onClick={() => window.history.back()}
-            className="w-10 h-10 rounded-full flex items-center justify-center text-white"
+            className="w-10 h-10 rounded-full bg-[#D71E1B] flex items-center justify-center text-white shadow-md shadow-[#D71E1B]/30"
           >
-            <ArrowLeft className="w-6 h-6" />
+            <ArrowLeft className="w-5 h-5" />
           </button>
-          <h1 className="text-xl font-bold text-white flex-1 pl-2">Детали события</h1>
+          <h1 className="text-xl font-bold text-[#E8E8E8] flex-1 pl-3">Детали события</h1>
         </div>
 
-        <div className="flex-1 p-5 pb-24">
-          <div className="bg-[#131E2A] rounded-xl p-4 mb-6 border border-[#1F2937]">
-            <p className="text-sm text-gray-400 mb-1">Выбранное место:</p>
-            <p className="text-white font-medium">{addressDetails.address}</p>
+        <div className="flex-1 p-5 pb-28">
+          <div className="bg-[#252525] rounded-xl p-4 mb-6 border border-[#333333] relative overflow-hidden">
+            <div className="absolute top-0 left-0 bottom-0 w-1 bg-[#D71E1B]" />
+            <p className="text-xs text-[#888888] mb-1 pl-2">Выбранное место</p>
+            <p className="text-[#E8E8E8] font-medium pl-2">{addressDetails.address}</p>
             {addressDetails.metroStation && (
-              <p className="text-sm text-blue-400 mt-1">
+              <p className="text-sm text-[#FBD25A] mt-1 pl-2">
                 🚇 {addressDetails.metroStation} ({addressDetails.walkingMinutes} мин)
               </p>
             )}
@@ -181,9 +182,9 @@ export default function CreateDetails() {
                 name="title"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-gray-300">Название</FormLabel>
+                    <FormLabel className="text-[#AAAAAA]">Название</FormLabel>
                     <FormControl>
-                      <Input placeholder="Напр. Вечерний баскетбол 5х5" className="bg-[#131E2A] border-[#1F2937] text-white placeholder:text-gray-600 focus-visible:ring-blue-500" {...field} />
+                      <Input placeholder="Напр. Вечерний баскетбол 5х5" className="bg-[#252525] border-[#333333] text-[#E8E8E8] placeholder:text-[#555555] focus-visible:ring-[#D71E1B]" {...field} />
                     </FormControl>
                     <FormMessage className="text-red-400" />
                   </FormItem>
@@ -195,9 +196,9 @@ export default function CreateDetails() {
                 name="activityType"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-gray-300">Вид спорта</FormLabel>
+                    <FormLabel className="text-[#AAAAAA]">Вид спорта</FormLabel>
                     <FormControl>
-                      <Input placeholder="Напр. Баскетбол, Бег, Йога" className="bg-[#131E2A] border-[#1F2937] text-white placeholder:text-gray-600 focus-visible:ring-blue-500" {...field} />
+                      <Input placeholder="Напр. Баскетбол, Бег, Йога" className="bg-[#252525] border-[#333333] text-[#E8E8E8] placeholder:text-[#555555] focus-visible:ring-[#D71E1B]" {...field} />
                     </FormControl>
                     <FormMessage className="text-red-400" />
                   </FormItem>
@@ -210,9 +211,9 @@ export default function CreateDetails() {
                   name="date"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-gray-300">Дата</FormLabel>
+                      <FormLabel className="text-[#AAAAAA]">Дата</FormLabel>
                       <FormControl>
-                        <Input type="date" className="bg-[#131E2A] border-[#1F2937] text-white focus-visible:ring-blue-500" {...field} />
+                        <Input type="date" className="bg-[#252525] border-[#333333] text-[#E8E8E8] focus-visible:ring-[#D71E1B]" {...field} />
                       </FormControl>
                       <FormMessage className="text-red-400" />
                     </FormItem>
@@ -224,9 +225,9 @@ export default function CreateDetails() {
                   name="time"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-gray-300">Время</FormLabel>
+                      <FormLabel className="text-[#AAAAAA]">Время</FormLabel>
                       <FormControl>
-                        <Input type="time" className="bg-[#131E2A] border-[#1F2937] text-white focus-visible:ring-blue-500" {...field} />
+                        <Input type="time" className="bg-[#252525] border-[#333333] text-[#E8E8E8] focus-visible:ring-[#D71E1B]" {...field} />
                       </FormControl>
                       <FormMessage className="text-red-400" />
                     </FormItem>
@@ -239,9 +240,9 @@ export default function CreateDetails() {
                 name="maxParticipants"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-gray-300">Макс. участников (необязательно)</FormLabel>
+                    <FormLabel className="text-[#AAAAAA]">Макс. участников (необязательно)</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="Напр. 10" className="bg-[#131E2A] border-[#1F2937] text-white placeholder:text-gray-600 focus-visible:ring-blue-500" {...field} />
+                      <Input type="number" placeholder="Напр. 10" className="bg-[#252525] border-[#333333] text-[#E8E8E8] placeholder:text-[#555555] focus-visible:ring-[#D71E1B]" {...field} />
                     </FormControl>
                     <FormMessage className="text-red-400" />
                   </FormItem>
@@ -253,11 +254,11 @@ export default function CreateDetails() {
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-gray-300">Описание</FormLabel>
+                    <FormLabel className="text-[#AAAAAA]">Описание</FormLabel>
                     <FormControl>
                       <Textarea 
                         placeholder="Опишите уровень игроков, что брать с собой и т.д." 
-                        className="bg-[#131E2A] border-[#1F2937] text-white placeholder:text-gray-600 min-h-[100px] resize-none focus-visible:ring-blue-500" 
+                        className="bg-[#252525] border-[#333333] text-[#E8E8E8] placeholder:text-[#555555] min-h-[100px] resize-none focus-visible:ring-[#D71E1B]" 
                         {...field} 
                       />
                     </FormControl>
@@ -266,11 +267,11 @@ export default function CreateDetails() {
                 )}
               />
 
-              <div className="fixed bottom-0 left-0 w-full max-w-[430px] mx-auto p-4 bg-[#0F1923] border-t border-[#1F2937] pb-[calc(1rem+env(safe-area-inset-bottom))] z-10">
+              <div className="fixed bottom-0 left-0 w-full max-w-[430px] mx-auto p-4 bg-[#1E1E1E] border-t border-[#333333] pb-[calc(1rem+env(safe-area-inset-bottom))] z-10">
                 <button 
                   type="submit"
                   disabled={createMutation.isPending}
-                  className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold flex items-center justify-center transition-colors"
+                  className="w-full py-3.5 bg-[#D71E1B] hover:bg-[#B81815] text-white rounded-xl font-semibold flex items-center justify-center transition-colors shadow-lg shadow-[#D71E1B]/30"
                 >
                   {createMutation.isPending ? (
                     <>
