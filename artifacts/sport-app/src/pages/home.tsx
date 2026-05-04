@@ -117,7 +117,7 @@ export default function Home() {
         dateDropdownRef.current && !dateDropdownRef.current.contains(target)
       ) {
         setDateDropdownOpen(false);
-        setCalendarOpen(false);
+        setCalendarModalOpen(false);
       }
     }
     if (dateDropdownOpen) document.addEventListener("mousedown", handleClickOutside);
