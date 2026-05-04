@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { Layout } from "@/components/layout";
 import { useLocation } from "wouter";
 import { ArrowLeft, Loader2 } from "lucide-react";
@@ -12,13 +12,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-
-// Add window type for ymaps
-declare global {
-  interface Window {
-    ymaps: any;
-  }
-}
 
 const formSchema = z.object({
   title: z.string().min(3, "Минимум 3 символа"),
@@ -36,12 +29,12 @@ export default function CreateDetails() {
   const { selectedLocation, setSelectedLocation } = useLocationStore();
   const user = getTelegramUser();
   const queryClient = useQueryClient();
-  const [addressDetails, setAddressDetails] = useState({
-    address: "Определение адреса...",
-    district: "Москва",
-    metroStation: "",
-    walkingMinutes: 0
-  });
+
+  useEffect(() => {
+    if (!selectedLocation) {
+      setLocation("/create");
+    }
+  }, [selectedLocation, setLocation]);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -66,68 +59,6 @@ export default function CreateDetails() {
     }
   });
 
-  useEffect(() => {
-    if (!selectedLocation) {
-      setLocation("/create");
-      return;
-    }
-
-    // Geocode to get address
-    try {
-      if (window.ymaps) {
-        window.ymaps.ready(() => {
-          window.ymaps.geocode([selectedLocation.lat, selectedLocation.lng]).then((res: any) => {
-            const firstGeoObject = res.geoObjects.get(0);
-            if (firstGeoObject) {
-              const address = firstGeoObject.getAddressLine();
-              const properties = firstGeoObject.properties.getAll();
-              
-              let district = "Москва";
-              // Very basic heuristic for district
-              if (address.includes("район")) {
-                const parts = address.split(",");
-                const districtPart = parts.find((p: string) => p.includes("район"));
-                if (districtPart) district = districtPart.trim();
-              }
-
-              // Geocode for nearest metro
-              window.ymaps.geocode([selectedLocation.lat, selectedLocation.lng], {
-                kind: 'metro',
-                results: 1
-              }).then((metroRes: any) => {
-                const metroObject = metroRes.geoObjects.get(0);
-                let metro = "";
-                let mins = 0;
-                
-                if (metroObject) {
-                  metro = metroObject.getName();
-                  // Fake calculation for walking minutes based on distance
-                  const coords1 = [selectedLocation.lat, selectedLocation.lng];
-                  const coords2 = metroObject.geometry.getCoordinates();
-                  const distance = window.ymaps.coordSystem.geo.getDistance(coords1, coords2); // meters
-                  mins = Math.max(1, Math.round(distance / 80)); // ~80m per min walk
-                }
-
-                setAddressDetails({
-                  address,
-                  district,
-                  metroStation: metro,
-                  walkingMinutes: mins
-                });
-              });
-            }
-          });
-        });
-      }
-    } catch (e) {
-      console.error(e);
-      setAddressDetails({
-        ...addressDetails,
-        address: `${selectedLocation.lat.toFixed(4)}, ${selectedLocation.lng.toFixed(4)}`
-      });
-    }
-  }, [selectedLocation, setLocation]);
-
   const onSubmit = (data: FormValues) => {
     if (!selectedLocation) return;
 
@@ -139,16 +70,18 @@ export default function CreateDetails() {
         date: data.date,
         time: data.time,
         maxParticipants: data.maxParticipants ? parseInt(data.maxParticipants, 10) : null,
-        address: addressDetails.address,
-        district: addressDetails.district,
-        metroStation: addressDetails.metroStation,
-        walkingMinutes: addressDetails.walkingMinutes,
+        address: selectedLocation.address,
+        district: selectedLocation.district,
+        metroStation: selectedLocation.metroStation,
+        walkingMinutes: selectedLocation.walkingMinutes,
         latitude: selectedLocation.lat,
         longitude: selectedLocation.lng,
         createdByTelegramId: user.id
       }
     });
   };
+
+  if (!selectedLocation) return null;
 
   return (
     <Layout hideNav noPadding>
@@ -166,11 +99,13 @@ export default function CreateDetails() {
         <div className="flex-1 p-5 pb-28">
           <div className="bg-[#252525] rounded-xl p-4 mb-6 border border-[#333333] relative overflow-hidden">
             <div className="absolute top-0 left-0 bottom-0 w-1 bg-[#D71E1B]" />
-            <p className="text-xs text-[#888888] mb-1 pl-2">Выбранное место</p>
-            <p className="text-[#E8E8E8] font-medium pl-2">{addressDetails.address}</p>
-            {addressDetails.metroStation && (
+            <p className="text-xs text-[#888888] mb-1 pl-2">Место проведения</p>
+            <p className="text-[#E8E8E8] font-medium pl-2">{selectedLocation.address}</p>
+            <p className="text-xs text-[#888888] pl-2 mt-0.5">{selectedLocation.district}</p>
+            {selectedLocation.metroStation && (
               <p className="text-sm text-[#FBD25A] mt-1 pl-2">
-                🚇 {addressDetails.metroStation} ({addressDetails.walkingMinutes} мин)
+                🚇 {selectedLocation.metroStation}
+                {selectedLocation.walkingMinutes ? ` (${selectedLocation.walkingMinutes} мин)` : ""}
               </p>
             )}
           </div>
@@ -186,7 +121,7 @@ export default function CreateDetails() {
                     <FormControl>
                       <Input placeholder="Напр. Вечерний баскетбол 5х5" className="bg-[#252525] border-[#333333] text-[#E8E8E8] placeholder:text-[#555555] focus-visible:ring-[#D71E1B]" {...field} />
                     </FormControl>
-                    <FormMessage className="text-red-400" />
+                    <FormMessage className="text-[#D71E1B]" />
                   </FormItem>
                 )}
               />
@@ -200,7 +135,7 @@ export default function CreateDetails() {
                     <FormControl>
                       <Input placeholder="Напр. Баскетбол, Бег, Йога" className="bg-[#252525] border-[#333333] text-[#E8E8E8] placeholder:text-[#555555] focus-visible:ring-[#D71E1B]" {...field} />
                     </FormControl>
-                    <FormMessage className="text-red-400" />
+                    <FormMessage className="text-[#D71E1B]" />
                   </FormItem>
                 )}
               />
@@ -215,7 +150,7 @@ export default function CreateDetails() {
                       <FormControl>
                         <Input type="date" className="bg-[#252525] border-[#333333] text-[#E8E8E8] focus-visible:ring-[#D71E1B]" {...field} />
                       </FormControl>
-                      <FormMessage className="text-red-400" />
+                      <FormMessage className="text-[#D71E1B]" />
                     </FormItem>
                   )}
                 />
@@ -229,7 +164,7 @@ export default function CreateDetails() {
                       <FormControl>
                         <Input type="time" className="bg-[#252525] border-[#333333] text-[#E8E8E8] focus-visible:ring-[#D71E1B]" {...field} />
                       </FormControl>
-                      <FormMessage className="text-red-400" />
+                      <FormMessage className="text-[#D71E1B]" />
                     </FormItem>
                   )}
                 />
@@ -240,11 +175,11 @@ export default function CreateDetails() {
                 name="maxParticipants"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-[#AAAAAA]">Макс. участников (необязательно)</FormLabel>
+                    <FormLabel className="text-[#AAAAAA]">Макс. участников <span className="text-[#555555]">(необязательно)</span></FormLabel>
                     <FormControl>
                       <Input type="number" placeholder="Напр. 10" className="bg-[#252525] border-[#333333] text-[#E8E8E8] placeholder:text-[#555555] focus-visible:ring-[#D71E1B]" {...field} />
                     </FormControl>
-                    <FormMessage className="text-red-400" />
+                    <FormMessage className="text-[#D71E1B]" />
                   </FormItem>
                 )}
               />
@@ -254,24 +189,24 @@ export default function CreateDetails() {
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-[#AAAAAA]">Описание</FormLabel>
+                    <FormLabel className="text-[#AAAAAA]">Описание <span className="text-[#555555]">(необязательно)</span></FormLabel>
                     <FormControl>
-                      <Textarea 
-                        placeholder="Опишите уровень игроков, что брать с собой и т.д." 
-                        className="bg-[#252525] border-[#333333] text-[#E8E8E8] placeholder:text-[#555555] min-h-[100px] resize-none focus-visible:ring-[#D71E1B]" 
-                        {...field} 
+                      <Textarea
+                        placeholder="Опишите уровень игроков, что брать с собой и т.д."
+                        className="bg-[#252525] border-[#333333] text-[#E8E8E8] placeholder:text-[#555555] min-h-[100px] resize-none focus-visible:ring-[#D71E1B]"
+                        {...field}
                       />
                     </FormControl>
-                    <FormMessage className="text-red-400" />
+                    <FormMessage className="text-[#D71E1B]" />
                   </FormItem>
                 )}
               />
 
               <div className="fixed bottom-0 left-0 w-full max-w-[430px] mx-auto p-4 bg-[#1E1E1E] border-t border-[#333333] pb-[calc(1rem+env(safe-area-inset-bottom))] z-10">
-                <button 
+                <button
                   type="submit"
                   disabled={createMutation.isPending}
-                  className="w-full py-3.5 bg-[#D71E1B] hover:bg-[#B81815] text-white rounded-xl font-semibold flex items-center justify-center transition-colors shadow-lg shadow-[#D71E1B]/30"
+                  className="w-full py-3.5 bg-[#D71E1B] hover:bg-[#B81815] text-white rounded-xl font-semibold flex items-center justify-center transition-colors shadow-lg shadow-[#D71E1B]/30 disabled:opacity-50"
                 >
                   {createMutation.isPending ? (
                     <>
