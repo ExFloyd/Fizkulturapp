@@ -30,8 +30,11 @@ function FilterDropdown({ label, filterKey, options, selected, onToggle, special
 
   const openDropdown = () => {
     if (btnRef.current) {
+      btnRef.current.scrollIntoView({ block: "nearest", inline: "nearest" });
       const r = btnRef.current.getBoundingClientRect();
-      setPanelStyle({ position: "fixed", top: r.bottom + 6, left: r.left, minWidth: 180, zIndex: 9999 });
+      const minWidth = 180;
+      const left = Math.min(r.left, window.innerWidth - minWidth - 8);
+      setPanelStyle({ position: "fixed", top: r.bottom + 6, left, minWidth, zIndex: 9999 });
     }
     setOpen(o => !o);
   };
@@ -245,8 +248,11 @@ export default function Home() {
             ref={dateBtnRef}
             onClick={() => {
               if (dateBtnRef.current) {
+                dateBtnRef.current.scrollIntoView({ block: "nearest", inline: "nearest" });
                 const r = dateBtnRef.current.getBoundingClientRect();
-                setDatePanelStyle({ position: "fixed", top: r.bottom + 6, left: r.left, minWidth: 210, zIndex: 9999 });
+                const minWidth = 210;
+                const left = Math.min(r.left, window.innerWidth - minWidth - 8);
+                setDatePanelStyle({ position: "fixed", top: r.bottom + 6, left, minWidth, zIndex: 9999 });
               }
               setDateDropdownOpen(o => !o);
             }}
