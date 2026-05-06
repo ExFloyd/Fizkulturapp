@@ -1,50 +1,19 @@
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Layout } from "@/components/layout";
 import { useLocation } from "wouter";
 import { ArrowLeft, Search, MapPin, Loader2, X } from "lucide-react";
 import { useLocationStore, MOSCOW_DISTRICTS } from "@/lib/store";
-import "leaflet/dist/leaflet.css";
-import L from "leaflet";
 
-// Fix default marker icons for Vite bundler
-delete (L.Icon.Default.prototype as any)._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-  iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-});
+declare const ymaps: any;
 
-const RED_ICON = new L.Icon({
-  iconUrl:
-    "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png",
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41],
-});
-
-interface NominatimResult {
-  place_id: number;
-  display_name: string;
-  lat: string;
-  lon: string;
-  address?: {
-    road?: string;
-    suburb?: string;
-    city_district?: string;
-    state_district?: string;
-  };
+interface GeoResult {
+  lat: number;
+  lng: number;
+  address: string;
+  district: string;
 }
 
-function getDistrict(result: NominatimResult): string {
-  const addr = result.address;
-  if (addr?.city_district) return addr.city_district;
-  if (addr?.state_district) return addr.state_district;
-  if (addr?.suburb) return addr.suburb;
-  // Fallback: find nearest Moscow district by coords
-  const lat = parseFloat(result.lat);
-  const lng = parseFloat(result.lon);
+function findDistrict(lat: number, lng: number): string {
   let closest = "Центральный";
   let minDist = Infinity;
   for (const [name, coords] of Object.entries(MOSCOW_DISTRICTS)) {
@@ -55,149 +24,162 @@ function getDistrict(result: NominatimResult): string {
 }
 
 export default function CreateMap() {
-  const [, setLocation] = useLocation();
+  const [, navigate] = useLocation();
   const { setSelectedLocation } = useLocationStore();
 
-  const mapRef = useRef<HTMLDivElement>(null);
-  const leafletMap = useRef<L.Map | null>(null);
-  const markerRef = useRef<L.Marker | null>(null);
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<any>(null);
+  const placemarkRef = useRef<any>(null);
+  const searchControlRef = useRef<any>(null);
 
   const [query, setQuery] = useState("");
-  const [suggestions, setSuggestions] = useState<NominatimResult[]>([]);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   const [searching, setSearching] = useState(false);
-  const [selected, setSelected] = useState<NominatimResult | null>(null);
+  const [selected, setSelected] = useState<GeoResult | null>(null);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Init map
   useEffect(() => {
-    if (!mapRef.current || leafletMap.current) return;
+    function initMap() {
+      if (!mapContainerRef.current || mapRef.current) return;
 
-    const map = L.map(mapRef.current, {
-      center: [55.7522, 37.6156],
-      zoom: 12,
-      zoomControl: false,
-    });
+      const map = new ymaps.Map(mapContainerRef.current, {
+        center: [55.7522, 37.6156],
+        zoom: 12,
+        controls: ["zoomControl"],
+      });
 
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "© OpenStreetMap",
-      maxZoom: 19,
-    }).addTo(map);
+      mapRef.current = map;
 
-    L.control.zoom({ position: "bottomright" }).addTo(map);
+      map.events.add("click", async (e: any) => {
+        const coords: [number, number] = e.get("coords");
+        placeMark(coords);
+        await reverseGeocode(coords[0], coords[1]);
+      });
+    }
 
-    map.on("click", async (e) => {
-      const { lat, lng } = e.latlng;
-      placeMarker(map, lat, lng);
-      // Reverse geocode
-      try {
-        const res = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=ru`
-        );
-        const data: NominatimResult = await res.json();
-        setSelected(data);
-        setQuery(data.display_name.split(",").slice(0, 3).join(","));
-        setShowSuggestions(false);
-      } catch {
-        setSelected({ place_id: 0, display_name: `${lat.toFixed(5)}, ${lng.toFixed(5)}`, lat: String(lat), lon: String(lng) });
-      }
-    });
-
-    leafletMap.current = map;
+    if (typeof ymaps !== "undefined" && ymaps.ready) {
+      ymaps.ready(initMap);
+    } else {
+      const interval = setInterval(() => {
+        if (typeof ymaps !== "undefined" && ymaps.ready) {
+          clearInterval(interval);
+          ymaps.ready(initMap);
+        }
+      }, 200);
+      return () => clearInterval(interval);
+    }
 
     return () => {
-      map.remove();
-      leafletMap.current = null;
+      if (mapRef.current) {
+        mapRef.current.destroy();
+        mapRef.current = null;
+        placemarkRef.current = null;
+      }
     };
   }, []);
 
-  function placeMarker(map: L.Map, lat: number, lng: number) {
-    if (markerRef.current) {
-      markerRef.current.setLatLng([lat, lng]);
+  function placeMark(coords: [number, number]) {
+    const map = mapRef.current;
+    if (!map) return;
+    if (placemarkRef.current) {
+      placemarkRef.current.geometry.setCoordinates(coords);
     } else {
-      markerRef.current = L.marker([lat, lng], { icon: RED_ICON, draggable: true }).addTo(map);
-      markerRef.current.on("dragend", async () => {
-        const pos = markerRef.current!.getLatLng();
-        try {
-          const res = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?lat=${pos.lat}&lon=${pos.lng}&format=json&accept-language=ru`
-          );
-          const data: NominatimResult = await res.json();
-          setSelected(data);
-          setQuery(data.display_name.split(",").slice(0, 3).join(","));
-        } catch {}
+      const pm = new ymaps.Placemark(coords, {}, {
+        preset: "islands#redDotIcon",
+        draggable: true,
       });
+      pm.events.add("dragend", async () => {
+        const c = pm.geometry.getCoordinates();
+        await reverseGeocode(c[0], c[1]);
+      });
+      map.geoObjects.add(pm);
+      placemarkRef.current = pm;
+    }
+    map.panTo(coords, { flying: true });
+  }
+
+  async function reverseGeocode(lat: number, lng: number) {
+    try {
+      const res = await ymaps.geocode([lat, lng], { results: 1 });
+      const obj = res.geoObjects.get(0);
+      const address = obj
+        ? obj.getAddressLine()
+        : `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      const district = findDistrict(lat, lng);
+      setSelected({ lat, lng, address, district });
+      setQuery(address);
+      setShowSuggestions(false);
+    } catch {
+      setSelected({ lat, lng, address: `${lat.toFixed(5)}, ${lng.toFixed(5)}`, district: findDistrict(lat, lng) });
     }
   }
 
-  // Debounced search
-  const search = useCallback((value: string) => {
+  const handleQueryChange = (v: string) => {
+    setQuery(v);
+    setSelected(null);
     if (debounceRef.current) clearTimeout(debounceRef.current);
-    if (value.trim().length < 3) { setSuggestions([]); return; }
+    if (v.trim().length < 3) { setSuggestions([]); setShowSuggestions(false); return; }
     debounceRef.current = setTimeout(async () => {
       setSearching(true);
       try {
-        const res = await fetch(
-          `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(value)}&countrycodes=ru&format=json&limit=5&accept-language=ru&addressdetails=1`
-        );
-        const data: NominatimResult[] = await res.json();
-        setSuggestions(data);
-        setShowSuggestions(true);
+        const res = await ymaps.suggest(v, { results: 6, boundedBy: [[55.14, 36.8], [56.02, 37.97]] });
+        const values: string[] = res.map((r: any) => r.displayName || r.value);
+        setSuggestions(values);
+        setShowSuggestions(values.length > 0);
       } catch {
         setSuggestions([]);
       } finally {
         setSearching(false);
       }
-    }, 500);
-  }, []);
-
-  const handleQueryChange = (v: string) => {
-    setQuery(v);
-    search(v);
-    if (selected) setSelected(null);
+    }, 400);
   };
 
-  const selectSuggestion = (item: NominatimResult) => {
-    const lat = parseFloat(item.lat);
-    const lng = parseFloat(item.lon);
-    setSelected(item);
-    setQuery(item.display_name.split(",").slice(0, 3).join(","));
+  const selectSuggestion = async (addr: string) => {
+    setQuery(addr);
     setShowSuggestions(false);
     setSuggestions([]);
-    if (leafletMap.current) {
-      leafletMap.current.flyTo([lat, lng], 16, { duration: 1 });
-      placeMarker(leafletMap.current, lat, lng);
-    }
+    setSearching(true);
+    try {
+      const res = await ymaps.geocode(addr, { results: 1 });
+      const obj = res.geoObjects.get(0);
+      if (obj) {
+        const coords = obj.geometry.getCoordinates();
+        const lat = coords[0];
+        const lng = coords[1];
+        placeMark([lat, lng]);
+        const district = findDistrict(lat, lng);
+        setSelected({ lat, lng, address: addr, district });
+        mapRef.current?.setZoom(16, { smooth: true });
+      }
+    } catch {}
+    finally { setSearching(false); }
   };
 
   const handleConfirm = () => {
     if (!selected) return;
-    const lat = parseFloat(selected.lat);
-    const lng = parseFloat(selected.lon);
-    const shortAddress = selected.display_name.split(",").slice(0, 3).join(",").trim();
-    const district = getDistrict(selected);
     setSelectedLocation({
-      lat,
-      lng,
-      address: shortAddress,
-      district,
+      lat: selected.lat,
+      lng: selected.lng,
+      address: selected.address,
+      district: selected.district,
       metroStation: "",
       walkingMinutes: 0,
     });
-    setLocation("/create/details");
+    navigate("/create/details");
   };
 
   return (
     <Layout hideNav noPadding>
       <div className="relative w-full" style={{ height: "100dvh" }}>
-        {/* Map */}
-        <div ref={mapRef} className="absolute inset-0 w-full h-full" style={{ zIndex: 0 }} />
+        {/* Yandex Map container */}
+        <div ref={mapContainerRef} className="absolute inset-0 w-full h-full" style={{ zIndex: 0 }} />
 
-        {/* Top: back + search */}
+        {/* Top bar: back + search */}
         <div className="absolute top-0 left-0 right-0 z-[1000] p-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
           <div className="flex items-center gap-2">
             <button
-              onClick={() => setLocation("/")}
+              onClick={() => navigate("/")}
               className="w-10 h-10 shrink-0 rounded-full bg-[#D71E1B] flex items-center justify-center text-white shadow-lg shadow-[#D71E1B]/40"
             >
               <ArrowLeft className="w-5 h-5" />
@@ -228,16 +210,14 @@ export default function CreateMap() {
               {/* Suggestions dropdown */}
               {showSuggestions && suggestions.length > 0 && (
                 <div className="absolute top-full left-0 right-0 mt-1 bg-white rounded-xl shadow-xl overflow-hidden max-h-64 overflow-y-auto">
-                  {suggestions.map(item => (
+                  {suggestions.map((addr, i) => (
                     <button
-                      key={item.place_id}
-                      onClick={() => selectSuggestion(item)}
+                      key={i}
+                      onClick={() => selectSuggestion(addr)}
                       className="flex items-start gap-2 w-full px-4 py-3 text-left hover:bg-gray-50 border-b border-gray-100 last:border-0 transition-colors"
                     >
                       <MapPin className="w-4 h-4 text-[#D71E1B] shrink-0 mt-0.5" />
-                      <span className="text-sm text-gray-700 leading-tight line-clamp-2">
-                        {item.display_name}
-                      </span>
+                      <span className="text-sm text-gray-700 leading-tight">{addr}</span>
                     </button>
                   ))}
                 </div>
@@ -246,7 +226,7 @@ export default function CreateMap() {
           </div>
         </div>
 
-        {/* Hint when nothing selected */}
+        {/* Hint */}
         {!selected && (
           <div className="absolute bottom-28 left-1/2 -translate-x-1/2 z-[1000] pointer-events-none">
             <div className="bg-[#1E1E1E]/90 text-white text-sm px-4 py-2 rounded-full shadow-lg whitespace-nowrap">
@@ -260,9 +240,7 @@ export default function CreateMap() {
           {selected && (
             <div className="flex items-start gap-2 mb-3">
               <MapPin className="w-4 h-4 text-[#D71E1B] shrink-0 mt-0.5" />
-              <p className="text-sm text-[#E8E8E8] leading-tight line-clamp-2">
-                {selected.display_name.split(",").slice(0, 4).join(",")}
-              </p>
+              <p className="text-sm text-[#E8E8E8] leading-tight line-clamp-2">{selected.address}</p>
             </div>
           )}
           <button
